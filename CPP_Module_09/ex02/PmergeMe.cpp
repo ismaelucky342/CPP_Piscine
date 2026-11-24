@@ -19,152 +19,128 @@
 
 namespace
 {
-	struct Pair
+	struct Item
 	{
-		int	small;
-		int	large;
+		int		value;
+		size_t	tag;
 	};
 
-	struct PairLess
+	Item	makeItem(int value, size_t tag)
 	{
-		bool	operator()(Pair const &a, Pair const &b) const
+		Item	item;
+
+		item.value = value;
+		item.tag = tag;
+		return (item);
+	}
+
+	struct ItemLess
+	{
+		bool	operator()(Item const &a, Item const &b) const
 		{
-			return (a.large < b.large);
+			return (a.value < b.value);
 		}
 	};
 
-	std::vector<size_t>	jacobsthalOrder(size_t size)
+	template <typename Container>
+	typename Container::iterator	findTag(Container &chain, size_t tag)
 	{
-		std::vector<size_t>	order;
-		size_t				previous;
-		size_t				first;
-		size_t				second;
-		size_t				high;
+		typename Container::iterator	it = chain.begin();
 
-		if (size <= 1)
-			return (order);
-		previous = 1;
-		first = 1;
-		second = 3;
-		while (previous < size)
-		{
-			high = std::min(second, size);
-			for (size_t i = high; i > previous; --i)
-				order.push_back(i - 1);
-			previous = high;
-			size_t next = second + 2 * first;
-			first = second;
-			second = next;
-		}
-		return (order);
+		while (it != chain.end() && it->tag != tag)
+			++it;
+		return (it);
 	}
 
-	void	insertPair(std::vector<Pair> &chain, Pair const &value)
+	/*
+	** Ford-Johnson (merge-insertion). Every Item carries a tag that is unique
+	** inside its list, so after the recursive call we can recover which
+	** smaller element was paired with each (now sorted) larger one.
+	*/
+	template <typename Container>
+	void	fordJohnson(Container &items)
 	{
-		std::vector<Pair>::iterator	position;
+		size_t		n = items.size();
+		size_t		m = n / 2;
+		bool		hasStraggler = (n % 2 != 0);
+		Container	bigs;
+		Container	smalls;
+		Container	next;
 
-		position = std::lower_bound(chain.begin(), chain.end(), value, PairLess());
-		chain.insert(position, value);
-	}
-
-	void	sortPairs(std::vector<Pair> &pairs)
-	{
-		if (pairs.size() < 2)
+		if (n < 2)
 			return ;
-
-		bool				hasStraggler;
-		Pair				straggler;
-		std::vector<Pair>	small;
-		std::vector<Pair>	large;
-
-		hasStraggler = (pairs.size() % 2 != 0);
-		if (hasStraggler)
+		for (size_t k = 0; k < m; ++k)
 		{
-			straggler = pairs.back();
-			pairs.pop_back();
-		}
-		small.reserve(pairs.size() / 2);
-		large.reserve(pairs.size() / 2);
-		for (size_t i = 0; i + 1 < pairs.size(); i += 2)
-		{
-			if (pairs[i].large < pairs[i + 1].large)
+			Item const	&a = items[2 * k];
+			Item const	&b = items[2 * k + 1];
+
+			if (ItemLess()(a, b))
 			{
-				small.push_back(pairs[i]);
-				large.push_back(pairs[i + 1]);
+				smalls.push_back(a);
+				bigs.push_back(b);
 			}
 			else
 			{
-				small.push_back(pairs[i + 1]);
-				large.push_back(pairs[i]);
+				smalls.push_back(b);
+				bigs.push_back(a);
 			}
+			next.push_back(makeItem(bigs[k].value, k));
 		}
-		sortPairs(large);
+		fordJohnson(next);
 
-		std::vector<Pair>	chain;
-		for (size_t i = 0; i < large.size(); ++i)
-			chain.push_back(large[i]);
-		insertPair(chain, small[0]);
-		std::vector<size_t>	order = jacobsthalOrder(small.size());
-		for (size_t i = 0; i < order.size(); ++i)
-			insertPair(chain, small[order[i]]);
-		if (hasStraggler)
-			insertPair(chain, straggler);
-		pairs.swap(chain);
-	}
+		Container	mains;
+		Container	pend;
 
-	template <typename Container>
-	void	insertValue(Container &chain, int value)
-	{
-		typename Container::iterator	position;
-
-		position = std::lower_bound(chain.begin(), chain.end(), value);
-		chain.insert(position, value);
-	}
-
-	template <typename Container>
-	void	mergeInsertionSort(Container &values)
-	{
-		if (values.size() < 2)
-			return ;
-
-		bool	hasStraggler;
-		int		straggler;
-		std::vector<Pair>	pairs;
-
-		hasStraggler = (values.size() % 2 != 0);
-		if (hasStraggler)
+		for (size_t j = 0; j < m; ++j)
 		{
-			straggler = values.back();
-			values.pop_back();
+			mains.push_back(bigs[next[j].tag]);
+			pend.push_back(smalls[next[j].tag]);
 		}
-		pairs.reserve(values.size() / 2);
-		for (size_t i = 0; i + 1 < values.size(); i += 2)
-		{
-			Pair pair;
-			if (values[i] < values[i + 1])
-			{
-				pair.small = values[i];
-				pair.large = values[i + 1];
-			}
-			else
-			{
-				pair.small = values[i + 1];
-				pair.large = values[i];
-			}
-			pairs.push_back(pair);
-		}
-		sortPairs(pairs);
+		if (hasStraggler)
+			pend.push_back(items[n - 1]);
 
 		Container	chain;
-		for (size_t i = 0; i < pairs.size(); ++i)
-			chain.push_back(pairs[i].large);
-		insertValue(chain, pairs[0].small);
-		std::vector<size_t>	order = jacobsthalOrder(pairs.size());
-		for (size_t i = 0; i < order.size(); ++i)
-			insertValue(chain, pairs[order[i]].small);
-		if (hasStraggler)
-			insertValue(chain, straggler);
-		values.swap(chain);
+
+		chain.push_back(pend[0]);
+		for (size_t j = 0; j < m; ++j)
+			chain.push_back(mains[j]);
+
+		size_t	total = pend.size();
+		size_t	previous = 1;
+		size_t	first = 1;
+		size_t	second = 3;
+
+		while (previous < total)
+		{
+			size_t	high = std::min(second, total);
+
+			for (size_t i = high; i > previous; --i)
+			{
+				typename Container::iterator	limit = chain.end();
+
+				if (i <= m)
+					limit = findTag(chain, mains[i - 1].tag);
+				chain.insert(std::lower_bound(chain.begin(), limit,
+					pend[i - 1], ItemLess()), pend[i - 1]);
+			}
+			previous = high;
+			size_t	following = second + 2 * first;
+			first = second;
+			second = following;
+		}
+		items.swap(chain);
+	}
+
+	template <typename ItemContainer, typename ValueContainer>
+	void	mergeInsertionSort(ValueContainer &values)
+	{
+		ItemContainer	items;
+
+		for (size_t i = 0; i < values.size(); ++i)
+			items.push_back(makeItem(values[i], i));
+		fordJohnson(items);
+		for (size_t i = 0; i < values.size(); ++i)
+			values[i] = items[i].value;
 	}
 
 	bool	parsePositiveInt(std::string const &text, int &value)
@@ -246,23 +222,18 @@ PmergeMe::~PmergeMe()
 
 void	PmergeMe::add(int n)
 {
-	for (size_t i = 0; i < _vector.size(); ++i)
-	{
-		if (_vector[i] == n)
-			throw DuplicateNumber();
-	}
 	_vector.push_back(n);
 	_deque.push_back(n);
 }
 
 void	PmergeMe::sortVector()
 {
-	mergeInsertionSort(_vector);
+	mergeInsertionSort<std::vector<Item> >(_vector);
 }
 
 void	PmergeMe::sortDeque()
 {
-	mergeInsertionSort(_deque);
+	mergeInsertionSort<std::deque<Item> >(_deque);
 }
 
 void	PmergeMe::print(std::string const &label) const
@@ -278,7 +249,3 @@ const char* PmergeMe::InvalidInput::what() const throw()
 	return ("Invalid input");
 }
 
-const char* PmergeMe::DuplicateNumber::what() const throw()
-{
-	return ("Duplicate number");
-}

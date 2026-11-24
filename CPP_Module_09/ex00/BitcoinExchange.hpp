@@ -22,6 +22,7 @@
 #include <sstream>
 #include <cstdlib>
 #include <cctype>
+#include <stdexcept>
 
 /*================================COLORS=====================================*/
 

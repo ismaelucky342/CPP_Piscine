@@ -1,140 +1,79 @@
-# CPP Module 07 - C++ Templates
+# CPP Module 07 — templates without duplicating the solution
 
-- **Rank:** 05
-- **Language:** C++98
-- **Subject:** [subjects/cpp07.pdf](../subjects/cpp07.pdf)
-- **Root documentation:** [../README.md](../README.md)
+[Subject](../subjects/cpp07.pdf) · [Main README](../README.md) ·
+**Rank 05 · C++98**
 
-## Overview
+## What this module is about
 
-Module 07 introduces generic programming with templates. The first exercise is a set of function templates, the second applies a function to an array, and the third implements a small dynamic array class template.
+A template is not a collection of copied implementations: it is a rule that
+the compiler instantiates for each type. The module starts with functions,
+moves to a function that walks through arrays and ends with `Array<T>`, where
+ownership, deep copies and exceptions are still our responsibility.
 
-The recurring constraint is that template definitions must be visible at the point of instantiation, so they live in headers or in `.tpp` files included by headers.
-
-## Learning objectives
-
-- Write function templates.
-- Write class templates.
-- Understand template instantiation and header-only definitions.
-- Support both `const` and non-const types.
-- Use `new[]` and `delete[]` in a template class.
-- Throw exceptions from a template member function.
-- Respect the Orthodox Canonical Form in a template class.
-
-## Key concepts
-
-### Function templates
-
-A function template is a recipe for a family of functions:
-
-```cpp
-template <typename T>
-void swap(T& a, T& b);
-```
-
-The compiler instantiates the correct version when the function is called. The arguments must support the operations used in the body.
-
-### Class templates
-
-A class template parameterizes a class:
-
-```cpp
-template <typename T>
-class Array
-{
-private:
-    T* _data;
-    unsigned int _size;
-public:
-    Array();
-    Array(unsigned int n);
-    Array(Array const& other);
-    Array& operator=(Array const& other);
-    ~Array();
-    T& operator[](unsigned int index);
-    unsigned int size() const;
-};
-```
-
-The implementation usually goes in the header, often in a `.tpp` file included at the end.
-
-### Const correctness
-
-`iter()` must work with both `T*` and `T const*`, and the callable must accept either `T&` or `T const&`. Template argument deduction and overload resolution do the work if the signature is written carefully.
-
-### Memory management in templates
-
-`Array<T>` owns a heap array. The copy constructor and copy assignment operator must allocate a new array and copy every element. The destructor must use `delete[]`. Bounds checking in `operator[]` throws an exception.
+Template definitions must be visible when they are instantiated, so they live
+in headers or in `.tpp` files included by them.
 
 ## Exercises
 
-### ex00 - Start with a few functions
+### ex00 — whatever
 
-- **Directory:** `ex00/`
-- **Files:** `Makefile`, `main.cpp`, `whatever.{h,hpp}`
-- Implement three function templates:
-  - `swap(T& a, T& b)`: swaps the two values, returns nothing;
-  - `min(T const& a, T const& b)`: returns the smaller value; if equal, returns `b`;
-  - `max(T const& a, T const& b)`: returns the greater value; if equal, returns `b`.
-- The two arguments must have the same type and support the comparison operators.
-- The templates must be defined in the header.
-- The subject's test must produce:
+[`ex00/`](ex00/) implements `swap`, `min` and `max`. The equal-value case is
+intentional: `min` and `max` return the second argument. Testing integers and
+strings proves that the template uses operations supplied by the type rather
+than a concrete type.
 
-```text
-a = 3, b = 2
-min(a, b) = 2
-max(a, b) = 3
-c = chaine2, d = chaine1
-min(c, d) = chaine1
-max(c, d) = chaine2
-```
+### ex01 — iter
 
-### ex01 - Iter
+[`ex01/`](ex01/) applies a function to every element of an array without
+knowing its type. The signature must work with const and non-const arrays, and
+the Makefile produces the binary `iter` (not `ex00`).
 
-- **Directory:** `ex01/`
-- **Files:** `Makefile`, `main.cpp`, `iter.{h,hpp}`
-- Implement:
+### ex02 — Array
 
-```cpp
-template <typename T>
-void iter(T* array, size_t length, void (*f)(T&));
-```
+[`ex02/`](ex02/) implements a generic dynamic array: an empty default
+constructor, default-initialised elements, bounds-checked `operator[]`,
+independent copies and correct `delete[]`. Preventive over-allocation is not
+allowed.
 
-- The function applies `f` to every element of the array.
-- It must work with any array type.
-- The function passed as the third parameter may be an instantiated function template.
-- It must support both const and non-const elements.
-- The main must contain enough tests to prove it works.
-
-### ex02 - Array
-
-- **Directory:** `ex02/`
-- **Files:** `Makefile`, `main.cpp`, `Array.{h,hpp}`, optional `Array.tpp`
-- Implement `Array<T>`:
-  - default constructor creates an empty array;
-  - constructor with `unsigned int n` creates `n` default-initialized elements;
-  - copy constructor and copy assignment produce independent copies;
-  - `operator[]` throws a `std::exception` when the index is out of bounds;
-  - `size() const` returns the number of elements.
-- Memory must be allocated with `new[]`; preventive allocation is forbidden.
-- Never access non-allocated memory.
-- The class must be in Orthodox Canonical Form.
-
-## Build and run
+## Running the exercises
 
 ```bash
-cd CPP_Module_07/ex00 && make && ./ex00
-cd CPP_Module_07/ex01 && make && ./iter
-cd CPP_Module_07/ex02 && make && ./array
+cd ex00 && make && ./ex00
+cd ../ex01 && make && ./iter
+cd ../ex02 && make && ./array
 ```
 
-## Evaluation notes
+## For evaluation
 
-- Template definitions must be in headers or `.tpp` files included by headers.
-- Do not implement non-template functions in headers.
-- `min` and `max` must return the second argument when the values are equal.
-- `iter` must handle const and non-const arrays.
-- `Array<T>` must deep-copy and must not leak.
-- Out-of-bounds access must throw.
-- STL containers and algorithms are forbidden.
-- The Makefile in `ex01` builds a binary named `iter`; an older version incorrectly reused the name `ex00`.
+Check compilation with several types, copying and self-assignment, out-of-
+bounds access and leaks. Do not put non-template functions in headers:
+template visibility does not change that rule for other code.
+
+## How the module is meant to be approached
+
+Templates move type checking from a single implementation to a family of
+possible instantiations. Before writing one, list the operations the template
+needs from `T`: comparison for `min`, assignment for `swap`, or copying and
+default construction for `Array<T>`. This makes the interface honest without
+requiring modern concepts.
+
+The exercises increase responsibility:
+
+1. `ex00` only needs references and comparisons.
+2. `ex01` adds a callable and an iterator-like traversal over raw arrays.
+3. `ex02` owns memory and must provide the full value-type behaviour.
+
+## Test ideas
+
+Instantiate the functions with integers, strings and another comparable type.
+Call `iter` with mutable and const arrays. For `Array`, test zero length,
+default initialisation, independent copies, self-assignment, the first invalid
+index and an index far beyond the end.
+
+## Personal checklist
+
+- [ ] Every template definition is visible at the point of instantiation.
+- [ ] Equal arguments return the second argument from `min` and `max`.
+- [ ] `iter` preserves const correctness.
+- [ ] `Array` uses deep copies and `delete[]`.
+- [ ] Out-of-bounds access throws instead of touching memory.

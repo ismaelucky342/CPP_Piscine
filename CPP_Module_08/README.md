@@ -1,127 +1,82 @@
-# CPP Module 08 - Templated Containers, Iterators and Algorithms
+# CPP Module 08 — when the STL is no longer forbidden
 
-- **Rank:** 05
-- **Language:** C++98
-- **Subject:** [subjects/cpp08.pdf](../subjects/cpp08.pdf)
-- **Root documentation:** [../README.md](../README.md)
+[Subject](../subjects/cpp08.pdf) · [Main README](../README.md) ·
+**Rank 05 · C++98**
 
-## Overview
+## What this module is about
 
-Module 08 is the first module where the STL is allowed. It covers generic functions, containers, iterators and algorithms. The three exercises move from a simple generic search to a performance-sensitive container and finally to making `std::stack` iterable.
-
-The module is where the student starts using the standard library instead of reimplementing everything by hand.
-
-## Learning objectives
-
-- Write a function template that works with several STL containers.
-- Use `std::find` and iterator ranges.
-- Use `std::vector`, `std::list` and `std::deque`.
-- Sort values and compute spans efficiently.
-- Fill a container from an iterator range.
-- Inherit from an STL container and expose its underlying container's iterators.
-- Use `std::lower_bound`/`std::sort` and understand their complexity.
-
-## Key concepts
-
-### Containers and iterators
-
-An STL container exposes `begin()` and `end()`. Algorithms operate on iterator ranges, not on containers directly. This separation is what makes the STL generic.
-
-### Algorithms
-
-`std::find` returns an iterator to the first matching element or `end()`. `std::sort` sorts a range in place. `std::lower_bound` finds the first position where a value could be inserted without breaking the order.
-
-### Complexity
-
-`Span::shortestSpan()` must not compare every pair of values: that would be O(n^2). Sorting the values first and comparing adjacent elements is O(n log n) and is the expected solution.
-
-### Adapting a container
-
-`std::stack` is a container adaptor with a protected member `c` that holds the underlying container. A derived class can expose `c.begin()` and `c.end()` as its own iterators.
+Until CPP 07, containers were avoided so that their responsibilities could be
+understood first. Now the STL is the right tool: algorithms receive iterator
+ranges and containers are chosen according to the problem. The module moves
+from a simple search to a complexity constraint and finally adapts a
+`std::stack`.
 
 ## Exercises
 
-### ex00 - Easy find
+### ex00 — easyfind
 
-- **Directory:** `ex00/`
-- **Files:** `Makefile`, `main.cpp`, `easyfind.{h,hpp}`, optional `easyfind.tpp`
-- **Function template:**
+[`ex00/`](ex00/) finds the first integer in a `vector`, `list` or `deque` with
+`std::find`. If it is absent, this implementation throws
+`std::invalid_argument`. The test should cover found, missing and empty
+containers.
 
-```cpp
-template <typename T>
-int easyfind(T& container, int target);
-```
+### ex01 — Span
 
-- `T` is a container of integers.
-- Find the first occurrence of `target`.
-- If no occurrence is found, throw an exception or return an error value. The implementation in this repository throws `std::invalid_argument`.
-- It must work with at least `std::vector`, `std::list` and `std::deque`.
-- Associative containers do not have to be supported.
-- The main must contain tests for a found value, a missing value and an empty container.
+[`ex01/`](ex01/) stores up to `N` numbers. `addNumber` fails when full;
+`shortestSpan` and `longestSpan` fail with fewer than two elements. The
+shortest distance must sort and compare neighbours (`O(n log n)`), not compare
+every pair (`O(n²)`). `addRange` practises iterator ranges with thousands of
+values.
 
-### ex01 - Span
+### ex02 — MutantStack
 
-- **Directory:** `ex01/`
-- **Files:** `Makefile`, `main.cpp`, `Span.{h,hpp}`, `Span.cpp`
-- `Span(unsigned int N)` stores at most N integers.
-- `addNumber(int)` adds one number and throws if the span is full.
-- `shortestSpan()` returns the smallest difference between any two stored numbers.
-- `longestSpan()` returns the difference between the largest and the smallest stored number.
-- Both throw when there are fewer than two numbers.
-- Add a range-filling member function, for example:
+[`ex02/`](ex02/) inherits from `std::stack` and exposes iterators over its
+underlying container. Traversing it should produce the same sequence as the
+subject's `std::list` test while preserving the stack interface.
 
-```cpp
-template <typename InputIterator>
-void addRange(InputIterator begin, InputIterator end);
-```
-
-- Test with at least 10,000 numbers; more is better.
-- Reference output for `6, 3, 17, 9, 11`:
-
-```text
-2
-14
-```
-
-- The shortest span must be computed in O(n log n), not O(n^2).
-
-### ex02 - Mutated abomination
-
-- **Directory:** `ex02/`
-- **Files:** `Makefile`, `main.cpp`, `MutantStack.{h,hpp}`, optional `MutantStack.tpp`
-- `std::stack` is not iterable.
-- Implement `MutantStack<T>`, in terms of `std::stack`, offering all stack members plus:
-  - `iterator begin()`;
-  - `iterator end()`;
-  - const versions of both.
-- The test from the subject pushes `5, 17, 3, 5, 737, 0`, pops once, then iterates. Running the same test with `std::list` must produce the same output.
-
-Example:
-
-```text
-5
-3
-5
-737
-0
-```
-
-## Build and run
+## Running the exercises
 
 ```bash
-cd CPP_Module_08/ex00 && make && ./easyfind
-cd CPP_Module_08/ex01 && make && ./span
-cd CPP_Module_08/ex02 && make && ./mutantStack
+cd ex00 && make && ./easyfind
+cd ../ex01 && make && ./span
+cd ../ex02 && make && ./mutantStack
 ```
 
-`ex01` writes a `logs` file during its test; it is ignored by git.
+`ex01` generates a `logs` file during its test; it is local test output, not
+part of the solution.
 
-## Evaluation notes
+## For evaluation
 
-- `easyfind` must work with several container types, not only `std::vector`.
-- `Span` must not use an O(n^2) shortest-span algorithm.
-- `Span::addNumber` must throw when the span is full.
-- `shortestSpan` and `longestSpan` must throw when there are fewer than two values.
-- `MutantStack` must expose real iterators over the underlying container.
-- No leaks.
-- This is the first module where STL containers and algorithms are allowed; using them here is expected.
+It is not enough to work with `vector`: test several containers and explain
+`Span`'s complexity. This is the first module where using the STL is not
+cheating; it is the thing being demonstrated.
+
+## How the module is meant to be approached
+
+This is the point where the standard library becomes an ally, but it does not
+remove the need for design. Read the container's guarantees before choosing
+it, use iterator ranges consistently and let standard algorithms express the
+operation instead of writing a hand-made loop for every type.
+
+The exercises focus on different layers:
+
+1. `easyfind` separates an algorithm from the container holding the values.
+2. `Span` adds capacity, exceptions and a measurable complexity requirement.
+3. `MutantStack` adapts a restricted interface without replacing its stack
+   semantics.
+
+## Test ideas
+
+For `easyfind`, use `vector`, `list`, `deque`, duplicate values, a missing
+value and an empty container. For `Span`, test capacity one, capacity zero,
+duplicate numbers, negative numbers, fewer than two values and a large range.
+For `MutantStack`, compare push/pop order with `std::stack` and traversal with
+the subject's list example, including const iteration.
+
+## Personal checklist
+
+- [ ] `easyfind` is generic over the supported container type.
+- [ ] `Span` rejects additions after reaching its capacity.
+- [ ] Span calculations reject containers with fewer than two values.
+- [ ] The shortest span is not implemented with an `O(n²)` pair search.
+- [ ] `MutantStack` exposes real const and non-const iterators.

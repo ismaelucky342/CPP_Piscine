@@ -1,131 +1,80 @@
-# CPP Module 06 - C++ Casts
+# CPP Module 06 — naming the conversion you actually want
 
-- **Rank:** 05
-- **Language:** C++98
-- **Subject:** [subjects/cpp06.pdf](../subjects/cpp06.pdf)
-- **Root documentation:** [../README.md](../README.md)
+[Subject](../subjects/cpp06.pdf) · [Main README](../README.md) ·
+**Rank 05 · C++98**
 
-## Overview
+## What this module is about
 
-Module 06 is about explicit conversions. C++ offers four named casts, and each one expresses a different intent. The exercises cover scalar type conversion, pointer-to-integer serialization and runtime type identification without `<typeinfo>`.
-
-The module is short but conceptually dense: it separates conversions that are safe, conversions that are checked at runtime and conversions that simply reinterpret bits.
-
-## Learning objectives
-
-- Detect the type of a scalar literal.
-- Convert between `char`, `int`, `float` and `double`.
-- Handle overflow, non-displayable characters and special floating-point values.
-- Use `static_cast`, `reinterpret_cast` and `dynamic_cast` appropriately.
-- Serialize a pointer to `uintptr_t` and back.
-- Identify a dynamic type without using `typeinfo`.
-
-## Key concepts
-
-### The four casts
-
-- `static_cast<T>(value)`: compile-time conversion between related types.
-- `dynamic_cast<T>(value)`: runtime-checked conversion in a polymorphic hierarchy; requires RTTI and a polymorphic source type.
-- `reinterpret_cast<T>(value)`: reinterpretation of the bit pattern; used for pointer/integer round-trips.
-- `const_cast<T>(value)`: adds or removes `const`/`volatile`.
-
-C-style casts are deliberately avoided because they hide which conversion is happening.
-
-### Scalar conversion
-
-A literal can be a `char` (for example `'a'`), an `int`, a `float` (suffix `f`) or a `double`. Special values `-inff`, `+inff`, `nanf`, `-inf`, `+inf` and `nan` must be accepted.
-
-When a conversion is impossible or overflows, print `impossible`. When a char conversion produces a non-displayable character, print `Non displayable`.
-
-### Pointer serialization
-
-`uintptr_t` is an unsigned integer type large enough to hold a pointer. Serializing a pointer means converting it to `uintptr_t`; deserializing means converting it back. The round-trip must return the original address.
-
-### Runtime type identification without `typeinfo`
-
-`dynamic_cast<A*>(basePtr)` returns a valid pointer only when the dynamic type is `A` (or derives from it). The reference version throws `std::bad_cast` on failure. This is enough to implement `identify()` without including `<typeinfo>`.
+A C-style cast can hide several different intentions. This module forces those
+intentions to be named: convert a scalar, check a hierarchy at runtime or
+preserve an address as an integer. The defence question is not “does this
+cast compile?” but “why this cast and not another one?”.
 
 ## Exercises
 
-### ex00 - Conversion of scalar types
+### ex00 — ScalarConverter
 
-- **Directory:** `ex00/`
-- **Files:** `Makefile`, `*.cpp`, `*.{h,hpp}`
-- **Authorized:** any function that converts a string to an `int`, `float` or `double`.
-- Write `ScalarConverter` with a single static method:
+[`ex00/`](ex00/) receives a literal and prints its `char`, `int`, `float` and
+`double` forms. It must distinguish `42`, `42.0f`, characters, `nan` and
+infinities, separating `impossible` from `Non displayable`. Overflow checks
+are part of the exercise, not an extra.
 
-```cpp
-static void convert(std::string const& literal);
-```
+### ex01 — Serializer
 
-- The class must not be instantiable.
-- Detect the literal type, convert it to `char`, `int`, `float` and `double`, and print all four values.
-- Handle `-inff`, `+inff`, `nanf`, `-inf`, `+inf` and `nan`.
-- Handle overflow and invalid literals.
-- Print `Non displayable` for a non-displayable char and `impossible` for a failed conversion.
+[`ex01/`](ex01/) converts a `Data*` to `uintptr_t` and back. It does not
+serialise the contents: it preserves the address, so equality of the two
+pointers proves the `reinterpret_cast` round-trip.
 
-Example:
+### ex02 — Identify real type
 
-```text
-$> ./convert 0
-char: Non displayable
-int: 0
-float: 0.0f
-double: 0.0
-$> ./convert nan
-char: impossible
-int: impossible
-float: nanf
-double: nan
-$> ./convert 42.0f
-char: '*'
-int: 42
-float: 42.0f
-double: 42.0
-```
+[`ex02/`](ex02/) randomly creates `A`, `B` or `C` behind a `Base*` and
+identifies them without `<typeinfo>`. The pointer version checks for null
+casts; the reference version catches `std::bad_cast`. `dynamic_cast` is an
+inspection tool here, not a substitute for good hierarchy design.
 
-### ex01 - Serialization
-
-- **Directory:** `ex01/`
-- **Files:** `Makefile`, `*.cpp`, `*.{h,hpp}`
-- `Serializer` is not instantiable and provides:
-
-```cpp
-static uintptr_t serialize(Data* ptr);
-static Data* deserialize(uintptr_t raw);
-```
-
-- `Data` must be a non-empty structure with real data members.
-- Serialize the address of a `Data` object, deserialize the result and verify that both pointers are equal.
-- This is the canonical use case for `reinterpret_cast`.
-
-### ex02 - Identify real type
-
-- **Directory:** `ex02/`
-- **Files:** `Makefile`, `*.cpp`, `*.{h,hpp}`
-- **Forbidden:** `std::typeinfo` and the `<typeinfo>` header.
-- `Base` has a public virtual destructor.
-- `A`, `B` and `C` inherit publicly from `Base` and are empty.
-- `Base* generate()` randomly creates an `A`, `B` or `C`.
-- `void identify(Base* p)` prints `A`, `B` or `C`.
-- `void identify(Base& p)` does the same without using a pointer inside the function.
-- The pointer version uses `dynamic_cast` on pointers.
-- The reference version uses `dynamic_cast` on references and catches `std::bad_cast`.
-
-## Build and run
+## Running the exercises
 
 ```bash
-cd CPP_Module_06/ex00 && make && ./ex00 42.0f
-cd CPP_Module_06/ex01 && make && ./ex01
-cd CPP_Module_06/ex02 && make && ./ex02
+cd ex00 && make && ./ex00 42.0f
+cd ../ex01 && make && ./ex01
+cd ../ex02 && make && ./ex02
 ```
 
-## Evaluation notes
+## For evaluation
 
-- `ScalarConverter`, `Serializer` and `Base` must not be instantiable where the subject requires it.
-- Do not use C-style casts.
-- Do not include `<typeinfo>` in `ex02`.
-- Handle `nan`, `inf`, overflow and non-displayable characters.
-- The `Data` structure must have real members; an empty struct is not accepted.
-- The pointer round-trip must return exactly the original address.
-- STL containers and algorithms are forbidden.
+Test non-displayable characters, numeric limits, `nan` and infinities. Do not
+use C-style casts or include `<typeinfo>` in ex02. `Serializer` and
+`ScalarConverter` must be non-instantiable utility classes.
+
+## How the module is meant to be approached
+
+Begin by writing down the source and destination types for every conversion.
+That makes the appropriate cast visible and prevents using `reinterpret_cast`
+as a shortcut. Scalar conversion is about ranges and representation;
+serialization is about preserving an address; runtime identification is about
+checking a polymorphic hierarchy.
+
+The three exercises deliberately use different guarantees:
+
+1. `ScalarConverter` converts values and must report representability.
+2. `Serializer` preserves a pointer value through an integer type.
+3. `identify` asks the runtime object which derived type it actually has.
+
+## Useful test matrix
+
+For the scalar converter, test ordinary integers, negative values, decimal
+values, suffixes, character literals, overflow, `nan`, positive infinity and
+negative infinity. Check both formatting and whether a value is impossible or
+merely non-displayable.
+
+For serialization, compare the original and deserialised addresses and make
+sure the `Data` structure contains real fields. For identification, run the
+generator repeatedly and exercise both pointer and reference overloads.
+
+## Personal checklist
+
+- [ ] No C-style casts are present.
+- [ ] Scalar output is correct for special floating-point values.
+- [ ] `uintptr_t` is used for the pointer round-trip.
+- [ ] The base class is polymorphic and has a virtual destructor.
+- [ ] The reference overload catches `std::bad_cast` without using `<typeinfo>`.

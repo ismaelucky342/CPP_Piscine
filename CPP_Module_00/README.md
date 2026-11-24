@@ -1,124 +1,104 @@
-# CPP Module 00 - Namespaces, Classes, Member Functions and Stdio Streams
+# CPP Module 00 — learning to think in C++
 
-<img width="888" height="246" alt="CPP Module 00" src="https://github.com/user-attachments/assets/0c6b61c8-3cbd-4cf9-ba1c-57fab534eac6" />
+[Official subject](../subjects/cpp00.pdf) · [Main README](../README.md) ·
+**Rank 04 · C++98**
 
-- **Rank:** 04
-- **Language:** C++98
-- **Subject:** [subjects/cpp00.pdf](../subjects/cpp00.pdf)
-- **Root documentation:** [../README.md](../README.md)
+## What this module is about
 
-## Overview
+This is the bridge between the C piscine and the rest of CPP. The goal is not
+to build a large application, but to translate C habits into C++ constructs:
+`std::cout` instead of `printf`, `std::string` instead of buffers, and classes
+that protect their data instead of open structs.
 
-Module 00 is the entry point of the CPP piscine. It assumes that you already know how to program in C and introduces the parts of C++ needed to write small, clean programs: namespaces, standard streams, `std::string`, classes, member functions, access control, initialization lists, `const`, `static` and output formatting.
+The three exercises deliberately grow in scope: first a tiny function, then a
+stateful phonebook and finally a class whose behaviour must be reconstructed
+from a header and a reference log.
 
-The three exercises are deliberately small. The goal is not to build a large application; it is to stop writing C and start writing C++.
+## What to learn
 
-## Learning objectives
-
-- Understand the structure of a C++ program.
-- Use `std::cout` and `std::cin` instead of `printf` and `scanf`.
-- Use `std::string` instead of C strings.
-- Create classes with private attributes and public member functions.
-- Use constructors and initialization lists.
-- Use `const` and `static` correctly.
-- Format output with `iomanip`.
-- Manage a fixed-size collection without dynamic allocation.
-
-## Key concepts
-
-### Namespaces
-
-The standard library lives in the `std` namespace. Writing `using namespace std;` is forbidden by the general rules, so every standard name must be qualified:
-
-```cpp
-std::cout << "Hello" << std::endl;
-std::string name;
-```
-
-### Streams
-
-`std::cout`, `std::cerr` and `std::cin` are type-safe and extensible. They replace `printf`, `fprintf` and `scanf`, which are forbidden.
-
-### Classes and encapsulation
-
-A class groups data and behaviour. Attributes are private by default in good designs; the public interface exposes only what users need. Member functions can be defined inside or outside the class body.
-
-### Fixed-size storage
-
-Exercise 01 explicitly forbids dynamic allocation. The phonebook stores its contacts in a fixed array and reuses slots when the ninth contact arrives.
+- Namespaces, streams, `std::string` and `iomanip`.
+- Constructors, destructors, initialisation lists and `const`.
+- Encapsulation: private attributes and a small public interface.
+- `static` members and fixed-size storage without dynamic allocation.
 
 ## Exercises
 
-### ex00 - Megaphone
+### ex00 — Megaphone
 
-- **Directory:** `ex00/`
-- **Files:** `Makefile`, `megaphone.cpp`
-- **Goal:** print every command-line argument in uppercase, concatenated without separators.
-- **No arguments:** print `* LOUD AND UNBEARABLE FEEDBACK NOISE *`.
-- **Constraints:** use C++ streams; no `printf`.
-
-Example:
-
-```text
-$> ./megaphone "shhhhh... I think the students are asleep..."
-SHHHHH... I THINK THE STUDENTS ARE ASLEEP...
-$> ./megaphone Damnit " ! " "Sorry students, I thought this thing was off."
-DAMNIT ! SORRY STUDENTS, I THOUGHT THIS THING WAS OFF.
-$> ./megaphone
-* LOUD AND UNBEARABLE FEEDBACK NOISE *
-```
-
-### ex01 - My Awesome PhoneBook
-
-- **Directory:** `ex01/`
-- **Files:** `Makefile`, `*.cpp`, `*.{h,hpp}`
-- **Classes:** `PhoneBook` and `Contact`.
-- **Capacity:** 8 contacts. A ninth contact replaces the oldest one.
-- **Dynamic allocation:** forbidden.
-- **Commands:** `ADD`, `SEARCH`, `EXIT`. Any other input is ignored.
-
-`ADD` asks for first name, last name, nickname, phone number and darkest secret, one field at a time. A contact with an empty field is rejected.
-
-`SEARCH` displays the saved contacts as a table with four columns: index, first name, last name and nickname. Each column is 10 characters wide, right-aligned, separated by `|`. Text longer than 10 characters is truncated and its last visible character becomes a dot. The program then asks for an index and prints the selected contact one field per line.
-
-`EXIT` quits and loses all contacts.
-
-The exercise expects `iomanip` (`std::setw`, `std::right`) for the table.
-
-This implementation links against `readline` and `ncurses` and provides a friendlier prompt. The Makefile contains the required `-lreadline -lncurses` flags.
-
-### ex02 - The Job Of Your Dreams
-
-- **Directory:** `ex02/`
-- **Files:** `Makefile`, `Account.cpp`, `Account.hpp`, `tests.cpp`
-- **Goal:** recreate the missing `Account.cpp`.
-- `Account.hpp`, `tests.cpp` and a reference log are provided by the subject.
-- The output of `tests.cpp` must match the reference log, except for timestamps.
-- The exercise practices static members, constructors, destructors, output formatting and deducing behaviour from a header plus a log.
-- Completing this exercise is **not mandatory** to pass the module.
-
-## Build and run
+[`ex00/`](ex00/) contains `megaphone.cpp`. It converts every argument to
+uppercase and concatenates the result; with no arguments it prints the noise
+message from the subject. It is intentionally small: the defence should be
+able to explain every stream and why no C function is used.
 
 ```bash
-cd CPP_Module_00/ex00 && make && ./megaphone "hello"
-cd CPP_Module_00/ex01 && make && ./phonebook
-cd CPP_Module_00/ex02 && make && ./globalbanksters
+cd ex00 && make && ./megaphone "shhhhh... I think the students are asleep..."
 ```
 
-All Makefiles use:
+### ex01 — My Awesome PhoneBook
 
-```make
-CXX      = c++
-CXXFLAGS = -std=c++98 -Wall -Wextra -Werror -MMD -MP
+[`ex01/`](ex01/) requires two classes: `PhoneBook` and `Contact`. There are
+eight fixed slots, empty fields are rejected and the ninth contact replaces the
+oldest one. `ADD`, `SEARCH` and `EXIT` practise input, table formatting,
+ten-character truncation and index validation. The important design decision
+is that there is no `new`: the capacity is defined by the array.
+
+```bash
+cd ex01 && make && ./phonebook
 ```
 
-Use `make clean`, `make fclean` and `make re` to manage artifacts.
+### ex02 — The Job Of Your Dreams
 
-## Evaluation notes
+[`ex02/`](ex02/) reconstructs `Account.cpp` from `Account.hpp`, `tests.cpp` and
+the reference log. This is not about inventing an API; it is about observing
+constructors, the destructor, static members and formatting until the expected
+behaviour is reproduced. The actual Makefile binary is `globalbanksters`.
 
-- Do not use `printf`, `malloc` or `free`.
-- Do not use STL containers or algorithms. They are allowed only in Modules 08 and 09.
-- The phonebook must not allocate contacts dynamically.
-- The phonebook table must respect the 10-character columns and the truncation rule.
-- Empty contact fields must not be accepted.
-- The `Account` output must match the log except for timestamps; destructor order may vary by compiler.
+```bash
+cd ex02 && make && ./globalbanksters
+```
+
+## Running the module
+
+Each exercise is independent, so build it from its own directory. A clean
+module pass can be run with:
+
+```bash
+for dir in ex00 ex01 ex02; do (cd "$dir" && make re); done
+```
+
+## For evaluation
+
+Be ready to explain why the phonebook does not use dynamic memory, how a long
+column is formatted and what can be deduced from the `Account` log. Do not
+introduce STL containers: this module is about modelling data manually.
+
+## How the module is meant to be approached
+
+Start with the subject, then inspect the existing files before writing code.
+The restrictions are part of the exercise: if an array is enough, a dynamic
+container would hide the design decision; if a stream is required, a C
+function would miss the point. Keep the implementation small and make the
+output predictable before adding convenience features.
+
+The progression is:
+
+1. **ex00** isolates command-line arguments and character conversion.
+2. **ex01** introduces state, several classes and a user-facing loop.
+3. **ex02** asks you to infer a class implementation from observable output.
+
+## Questions worth answering while coding
+
+- Which data belongs inside `Contact`, and which belongs inside `PhoneBook`?
+- What should happen when input reaches `EOF` or the user enters an unknown
+  command?
+- Why is a fixed array sufficient for eight contacts?
+- Which constructor or destructor messages are caused by a copy?
+- Which parts of the reference log are behaviour and which are timestamps?
+
+## Personal checklist
+
+- [ ] Every standard-library name is qualified with `std::`.
+- [ ] No forbidden C function or STL container is used.
+- [ ] Empty fields and invalid indexes are handled without undefined behaviour.
+- [ ] The phonebook formatting matches the ten-character rule exactly.
+- [ ] `Account` output has been compared with the supplied reference log.

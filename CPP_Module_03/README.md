@@ -1,131 +1,87 @@
-# CPP Module 03 - Inheritance
+# CPP Module 03 — inheritance without losing control
 
-<img width="920" height="226" alt="CPP Module 03" src="https://github.com/user-attachments/assets/93997871-a73a-4303-bae6-47abc5acdcd5" />
+[Subject](../subjects/cpp03.pdf) · [Main README](../README.md) ·
+**Rank 04 · C++98**
 
-- **Rank:** 04
-- **Language:** C++98
-- **Subject:** [subjects/cpp03.pdf](../subjects/cpp03.pdf)
-- **Root documentation:** [../README.md](../README.md)
+## What this module is about
 
-## Overview
+The `ClapTrap`, `ScavTrap`, `FragTrap` and `DiamondTrap` family makes something
+visible that theory alone often hides: the exact order in which the parts of
+an object are constructed and destroyed. The exercises start with simple
+inheritance and then introduce multiple inheritance and the diamond problem.
 
-Module 03 introduces inheritance through a family of robots derived from `ClapTrap`. It covers construction and destruction order, method overriding, protected attributes, multiple inheritance and the diamond problem.
-
-The module is intentionally repetitive: `ScavTrap` and `FragTrap` are almost identical, and `DiamondTrap` combines both. The repetition makes the construction chain and the ambiguity of multiple inheritance visible.
-
-## Learning objectives
-
-- Derive classes publicly from a base class.
-- Understand the order of construction and destruction.
-- Reuse base-class attributes while keeping them `protected` when needed.
-- Override member functions.
-- Understand non-virtual versus virtual inheritance.
-- Solve the diamond problem with virtual inheritance.
-- Handle name shadowing between a base class and a derived class.
-
-## Key concepts
-
-### Construction and destruction order
-
-When a derived object is created:
-
-1. the base subobject is constructed first;
-2. then the derived part is constructed.
-
-Destruction happens in reverse order. The tests must show this explicitly.
-
-### Inheritance and access
-
-- `public` inheritance models an "is-a" relationship.
-- `protected` attributes are accessible to derived classes but not to the outside world.
-- A derived class can call base-class member functions and access protected attributes.
-
-### Diamond problem
-
-If `DiamondTrap` inherits from both `FragTrap` and `ScavTrap`, and both inherit from `ClapTrap`, a naive design creates two `ClapTrap` subobjects. Virtual inheritance makes `FragTrap` and `ScavTrap` share a single `ClapTrap` subobject:
-
-```cpp
-class FragTrap : virtual public ClapTrap { ... };
-class ScavTrap : virtual public ClapTrap { ... };
-class DiamondTrap : public FragTrap, public ScavTrap { ... };
-```
-
-The most-derived class is responsible for initializing the virtual base.
-
-### Name shadowing
-
-`DiamondTrap` declares its own `name` attribute with exactly the same name as the one in `ClapTrap`. This is deliberate: it forces the student to understand scope resolution (`DiamondTrap::name` versus `ClapTrap::name`) and the `-Wshadow` warning.
+This is not yet a full runtime-polymorphism module. The focus is knowing what
+is inherited, what is overridden, what should be `protected` and why virtual
+inheritance prevents two `ClapTrap` subobjects.
 
 ## Exercises
 
-### ex00 - Aaaaand... OPEN!
+### ex00 — Aaaaand... OPEN!
 
-- **Directory:** `ex00/`
-- **Files:** `Makefile`, `main.cpp`, `ClapTrap.{h,hpp}`, `ClapTrap.cpp`
-- **Attributes:** name (constructor parameter), 10 hit points, 10 energy points, 0 attack damage.
-- **Member functions:**
-  - `attack(std::string const& target)`;
-  - `takeDamage(unsigned int amount)`;
-  - `beRepaired(unsigned int amount)`.
-- Attacking and repairing each cost 1 energy point.
-- A ClapTrap with 0 hit points or 0 energy points cannot act.
-- Every action and every constructor/destructor prints a message.
-- The robots do not interact directly with each other in this exercise.
+[`ex00/`](ex00/) defines the base robot: 10 hit points, 10 energy points and
+zero attack damage. `attack`, `takeDamage` and `beRepaired` must respect hit
+points and energy, while every constructor and destructor leaves a trace.
 
-Example message:
+### ex01 — Serena, my love!
 
-```text
-ClapTrap <name> attacks <target>, causing <damage> points of damage!
-```
+[`ex01/`](ex01/) derives `ScavTrap`, changes its statistics (100/50/20),
+customises `attack` and adds `guardGate`. The output is useful for explaining
+why the base is constructed before the derived part and destroyed afterwards.
 
-### ex01 - Serena, my love!
+### ex02 — Repetitive work
 
-- **Directory:** `ex01/`
-- **Files:** previous files plus `ScavTrap.{h,hpp}`, `ScavTrap.cpp`
-- `ScavTrap` inherits publicly from `ClapTrap`.
-- Values: 100 hit points, 50 energy points, 20 attack damage.
-- Its constructors, destructor and `attack()` print different messages.
-- `guardGate()` prints that the ScavTrap is in Gate keeper mode.
-- The tests must show the `ClapTrap` construction/destruction chain.
+[`ex02/`](ex02/) adds `FragTrap` with 100 hit points, 100 energy points and 30
+attack damage, plus `highFivesGuys`. The repetition is deliberate: compare two
+similar derived classes without confusing which behaviour belongs to which one.
 
-### ex02 - Repetitive work
+### ex03 — Now it's weird!
 
-- **Directory:** `ex02/`
-- **Files:** previous files plus `FragTrap.{h,hpp}`, `FragTrap.cpp`
-- `FragTrap` inherits publicly from `ClapTrap`.
-- Values: 100 hit points, 100 energy points, 30 attack damage.
-- Its constructor, destructor and messages differ from `ScavTrap`.
-- `highFivesGuys()` prints a positive high-five request.
-- The tests must show the construction/destruction chain.
+[`ex03/`](ex03/) combines `FragTrap` and `ScavTrap` into `DiamondTrap`.
+`ClapTrap` is virtually inherited, a second `name` is kept, and `whoAmI` must
+show both names. Hit points come from `FragTrap`, energy from `ScavTrap` and
+the attack from `ScavTrap`; explaining that mixture is the exercise's defence.
 
-### ex03 - Now it's weird!
-
-- **Directory:** `ex03/`
-- **Files:** previous files plus `DiamondTrap.{h,hpp}`, `DiamondTrap.cpp`
-- `DiamondTrap` inherits from both `FragTrap` and `ScavTrap`.
-- It has a private `name` attribute with exactly the same variable name as in `ClapTrap`.
-- Its `ClapTrap` name is the robot name plus `_clap_name`.
-- Hit points come from `FragTrap` (100), energy points from `ScavTrap` (50), attack damage from `FragTrap` (30).
-- `attack()` comes from `ScavTrap`.
-- `whoAmI()` prints both the `DiamondTrap` name and the `ClapTrap` name.
-- The `ClapTrap` subobject must be constructed once and only once: use virtual inheritance.
-- Completing this exercise is **not mandatory** to pass the module.
-- The subject suggests experimenting with `-Wshadow` and `-Wno-shadow`.
-
-## Build and run
+## Running the exercises
 
 ```bash
-cd CPP_Module_03/ex00 && make && ./ScavTrap
-cd CPP_Module_03/ex01 && make && ./scavtrap
-cd CPP_Module_03/ex02 && make && ./scavtrap
-cd CPP_Module_03/ex03 && make && ./scavtrap
+cd ex00 && make && ./ScavTrap
+cd ../ex01 && make && ./scavtrap
+cd ../ex02 && make && ./scavtrap
+cd ../ex03 && make && ./scavtrap
 ```
 
-## Evaluation notes
+## For evaluation
 
-- Construction and destruction order must be visible in the output.
-- Each class must print its own messages; do not reuse the same string for every class.
-- `DiamondTrap` must not construct two `ClapTrap` subobjects.
-- Copy constructors must explicitly initialize their base classes. This repository fixes the missing base initialization in `ScavTrap`, `FragTrap` and `DiamondTrap`.
-- `DiamondTrap::whoAmI()` must show both names.
-- STL containers and algorithms are forbidden.
+Read the output as a construction diagram. Pay special attention to copy
+constructors: every base must be explicitly initialised. `-Wshadow` is useful
+in `DiamondTrap` because the duplicate name is intentional, not accidental.
+
+## How the module is meant to be approached
+
+Do not begin with `DiamondTrap`. First make the base robot's state transitions
+correct, then add one derived class and compare its output with the base. Only
+after that should the second derived class and the diamond be introduced.
+Otherwise a wrong constructor message, an incorrect statistic and an
+inheritance problem become impossible to distinguish.
+
+The important distinction is between:
+
+- inherited implementation and overridden implementation;
+- a base subobject and a complete derived object;
+- ordinary multiple inheritance and virtual multiple inheritance;
+- the `ClapTrap` name and the separate `DiamondTrap` name.
+
+## Suggested experiments
+
+Create each robot through a normal object and through a copy constructor.
+Exhaust its energy, reduce its hit points to zero and call every action again.
+For `DiamondTrap`, print all inherited statistics and call `whoAmI`; then
+compile with `-Wshadow` to see why the duplicate name deserves attention.
+
+## Personal checklist
+
+- [ ] Base constructors run before derived constructors.
+- [ ] Destruction happens in the reverse order.
+- [ ] Actions stop when energy or hit points are exhausted.
+- [ ] Copy constructors initialise every base subobject explicitly.
+- [ ] `DiamondTrap` contains one shared virtual `ClapTrap` subobject.

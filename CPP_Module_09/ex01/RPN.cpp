@@ -12,49 +12,50 @@
 
 #include "RPN.hpp"
 
+#include <climits>
+#include <sstream>
+
 RPN::RPN(std::string str)
 {
-	int	diff = 0;
+	std::istringstream	input(str);
+	std::string			token;
 
-	for (size_t i = 0; i < str.size(); i++)
+	while (input >> token)
 	{
-		if (isOperator(str[i]))
+		if (token.size() == 1 && isOperator(token[0]))
 		{
 			if (_stack.size() < 2)
 				throw InvalidExpression();
 
-			int		operand1 = _stack.top();
+			long	operand1 = _stack.top();
 			_stack.pop();
 
-			int		operand2 = _stack.top();
+			long	operand2 = _stack.top();
 			_stack.pop();
+			long	result = 0;
 
-			if (str[i] == '+')
-				_stack.push(operand2 + operand1);
-			else if (str[i] == '-')
-				_stack.push(operand2 - operand1);
-			else if (str[i] == '*')
-				_stack.push(operand2 * operand1);
-			else if (str[i] == '/')
+			if (token[0] == '+')
+				result = operand2 + operand1;
+			else if (token[0] == '-')
+				result = operand2 - operand1;
+			else if (token[0] == '*')
+				result = operand2 * operand1;
+			else
 			{
 				if (operand1 == 0)
 					throw InvalidExpression();
-				_stack.push(operand2 / operand1);
+				result = operand2 / operand1;
 			}
-
-			diff--;
+			if (result > INT_MAX || result < INT_MIN)
+				throw InvalidExpression();
+			_stack.push(static_cast<int>(result));
 		}
-		else if (isNumeric(str[i]))
-		{
-			_stack.push(str[i] - '0');
-			diff++;
-		}
-		else if (str[i] == ' ')
-			continue;
+		else if (token.size() == 1 && isNumeric(token[0]))
+			_stack.push(token[0] - '0');
 		else
 			throw InvalidExpression();
 	}
-	if (diff != 1)
+	if (_stack.size() != 1)
 		throw InvalidExpression();
 	_value = _stack.top();
 }

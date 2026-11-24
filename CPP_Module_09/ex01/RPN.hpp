@@ -18,6 +18,7 @@
 #include <iostream>
 #include <string>
 #include <stack>
+#include <list>
 
 /*================================COLORS=====================================*/
 
@@ -47,7 +48,7 @@
 class RPN
 {
 private:
-	std::stack<int> _stack;
+	std::stack<int, std::list<int> >	_stack;
 	int				_value;
 
 public:

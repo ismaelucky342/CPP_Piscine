@@ -1,139 +1,110 @@
-# CPP Module 01 - Memory Allocation, Pointers, References and File I/O
+# CPP Module 01 — lifetime, ownership and references
 
-<img width="921" height="223" alt="CPP Module 01" src="https://github.com/user-attachments/assets/67e0755f-5526-4f28-b8a7-e8055dba7155" />
+[Subject](../subjects/cpp01.pdf) · [Main README](../README.md) ·
+**Rank 04 · C++98**
 
-- **Rank:** 04
-- **Language:** C++98
-- **Subject:** [subjects/cpp01.pdf](../subjects/cpp01.pdf)
-- **Root documentation:** [../README.md](../README.md)
+## What this module is about
 
-## Overview
-
-Module 01 is about object lifetime and about the difference between pointers and references. It also introduces member-function pointers, C++ file streams and the `switch` statement. Seven exercises build a small toolkit that will be reused in later modules.
-
-## Learning objectives
-
-- Choose between stack and heap allocation.
-- Allocate and release objects correctly with `new` and `delete`/`delete[]`.
-- Understand pointers versus references.
-- Use references as class members and function parameters.
-- Use pointers to member functions instead of long `if`/`else` chains.
-- Read and write files with `std::ifstream` and `std::ofstream`.
-- Use `switch` with explicit control flow.
-
-## Key concepts
-
-### Stack versus heap
-
-Stack objects are destroyed automatically at the end of their scope. Heap objects live until they are explicitly deleted. A function that returns a pointer to a local object is a bug; a function that returns a heap object transfers ownership to the caller.
-
-### Pointers versus references
-
-- A pointer can be null, can be reassigned and needs dereferencing.
-- A reference cannot be null, cannot be reseated and behaves like an alias.
-- A class that must always have a valid object can store a reference; a class that may not have one must store a pointer.
-
-### Member-function pointers
-
-An array of `{level, &Harl::function}` pairs lets `complain()` dispatch without a long conditional chain.
-
-### File streams
-
-`std::ifstream` and `std::ofstream` are the C++ replacements for `FILE*` and the C file functions, which are forbidden in this module.
+CPP 00 taught how to create objects; this module asks **where they live and
+who destroys them**. The zombie theme is an excuse to compare stack and heap,
+`new`/`delete`, `new[]`/`delete[]`, pointers and references. The later
+exercises apply those ideas to files and pointers to member functions.
 
 ## Exercises
 
-### ex00 - BraiiiiiiinnnzzzZ
+### ex00 — BraiiiiiiinnnzzzZ
 
-- **Directory:** `ex00/`
-- **Files:** `Makefile`, `main.cpp`, `Zombie.{h,hpp}`, `Zombie.cpp`, `newZombie.cpp`, `randomChump.cpp`
-- `Zombie` has a private `name` and `announce()` printing `<name>: BraiiiiiiinnnzzzZ...`.
-- `newZombie(std::string name)` allocates a zombie with `new`, names it and returns it so it can be used outside the function scope.
-- `randomChump(std::string name)` creates a zombie on the stack, makes it announce itself and lets it die at the end of the function.
-- The destructor prints a debug message containing the zombie name.
-- The exercise asks you to justify when stack allocation is enough and when heap allocation is needed.
+[`ex00/`](ex00/) contrasts two cases: `randomChump` creates a local zombie
+that dies when the function returns; `newZombie` returns a dynamic one because
+it must survive outside the function. The test must delete that second zombie.
 
-### ex01 - Moar brainz!
+### ex01 — Moar brainz!
 
-- **Directory:** `ex01/`
-- **Files:** `Makefile`, `main.cpp`, `Zombie.{h,hpp}`, `Zombie.cpp`, `zombieHorde.cpp`
-- `Zombie* zombieHorde(int N, std::string name)` allocates N zombies in a **single allocation** and initializes all of them with the same name.
-- It returns a pointer to the first zombie.
-- The caller frees the horde with `delete[]`.
-- Test it by calling `announce()` on every zombie and checking for leaks.
+[`ex01/`](ex01/) allocates all `N` zombies in **one** `new[]` call. Every
+zombie is initialised, every zombie can announce itself, and the caller uses
+`delete[]`. The key defence point is why mixing `delete` and `delete[]` is
+incorrect.
 
-### ex02 - HI THIS IS BRAIN
+### ex02 — HI THIS IS BRAIN
 
-- **Directory:** `ex02/`
-- **Files:** `Makefile`, `main.cpp`
-- Create a string initialized to `"HI THIS IS BRAIN"`.
-- Create `stringPTR`, a pointer to the string, and `stringREF`, a reference to the string.
-- Print the address of the variable, the address held by the pointer and the address held by the reference.
-- Print the value of the variable, the value pointed to by the pointer and the value referred to by the reference.
-- The goal is to show that a reference is another name for the same object.
+[`ex02/`](ex02/) prints the address and value of a `std::string`, a pointer and
+a reference. The three addresses match, but only the pointer can be null or
+reassigned: that distinction is the actual lesson.
 
-### ex03 - Unnecessary violence
+### ex03 — Unnecessary violence
 
-- **Directory:** `ex03/`
-- **Files:** `Makefile`, `main.cpp`, `Weapon.{h,hpp}`, `Weapon.cpp`, `HumanA.{h,hpp}`, `HumanA.cpp`, `HumanB.{h,hpp}`, `HumanB.cpp`
-- `Weapon` has a private `std::string type`, `getType()` returning a constant reference and `setType()`.
-- `HumanA` always has a weapon and receives it in its constructor. It stores a reference to `Weapon`.
-- `HumanB` may not have a weapon and receives it later through `setWeapon()`. It stores a pointer to `Weapon`.
-- Both print `<name> attacks with their <weapon type>`.
-- The exercise is about choosing a reference when the object is guaranteed and a pointer when it is optional.
+[`ex03/`](ex03/) models a mandatory dependency (`HumanA`, a reference) and an
+optional one (`HumanB`, a pointer). `Weapon::getType()` returns a const
+reference to avoid unnecessary copies, while `setType()` shows that both
+humans observe the same weapon.
 
-Expected output of the reference test:
+### ex04 — Sed is for losers
 
-```text
-Bob attacks with their crude spiked club
-Bob attacks with their some other type of club
-Jim attacks with their crude spiked club
-Jim attacks with their some other type of club
-```
+[`ex04/`](ex04/) copies a file to `<name>.replace` and replaces every
+occurrence of `s1` with `s2` without using `std::string::replace` or C file
+functions. Decide explicitly what happens with missing arguments, empty
+strings and an unreadable file.
 
-### ex04 - Sed is for losers
+### ex05 — Harl 2.0
 
-- **Directory:** `ex04/`
-- **Files:** `Makefile`, `main.cpp`, `*.cpp`, `*.{h,hpp}`
-- The program takes three parameters: a filename, `s1` and `s2`.
-- It copies the file to `<filename>.replace`, replacing every occurrence of `s1` with `s2`.
-- `std::string::replace` is forbidden.
-- C file-manipulation functions are forbidden.
-- All other `std::string` member functions are allowed.
-- Handle missing files, empty strings and invalid arguments.
+[`ex05/`](ex05/) maps `DEBUG`, `INFO`, `WARNING` and `ERROR` to member-function
+calls through an array of pointers. The exercise rejects a long `if` chain:
+the point is understanding the syntax and type of a member-function pointer.
 
-### ex05 - Harl 2.0
+### ex06 — Harl filter
 
-- **Directory:** `ex05/`
-- **Files:** `Makefile`, `main.cpp`, `Harl.{h,hpp}`, `Harl.cpp`
-- `Harl` has private `debug()`, `info()`, `warning()` and `error()` member functions.
-- `complain(std::string level)` calls the matching function through an array of pointers to member functions.
-- A forest of `if`/`else if`/`else` is not accepted.
+[`ex06/`](ex06/) filters from a level upwards (`WARNING` prints `WARNING` and
+`ERROR`) using `switch`. It is optional for passing the module, but summarises
+the control-flow technique practised here.
 
-### ex06 - Harl filter
-
-- **Directory:** `ex06/`
-- **Files:** `Makefile`, `main.cpp`, `Harl.{h,hpp}`, `Harl.cpp`
-- The program takes one of the four levels as an argument and prints every message from that level and above.
-- `WARNING` prints `WARNING` and `ERROR`; `DEBUG` prints all four levels.
-- An unknown level prints `[ Probably complaining about insignificant problems ]`.
-- The subject explicitly asks for a `switch` statement.
-- Completing this exercise is **not mandatory** to pass the module.
-
-## Build and run
+## Running the exercises
 
 ```bash
-cd CPP_Module_01/ex00 && make && ./Zombie
-cd CPP_Module_01/ex02 && make && ./brain
-cd CPP_Module_01/ex04 && make && ./program file.txt old new
-cd CPP_Module_01/ex06 && make && ./violence WARNING
+cd ex00 && make && ./Zombie
+cd ../ex01 && make && ./Zombie
+cd ../ex03 && make && ./violence
+cd ../ex04 && make && ./program input.txt old new
+cd ../ex06 && make && ./violence WARNING
 ```
 
-## Evaluation notes
+## For evaluation
 
-- No leaks: every `new` must have a matching `delete`, every `new[]` a matching `delete[]`.
-- Do not return pointers or references to local variables.
-- `HumanA` must use a reference and `HumanB` a pointer; the evaluator will ask why.
-- `ex04` must not use `std::string::replace` or C file functions.
-- `ex05` and `ex06` must use member-function pointers and `switch` respectively.
-- STL containers and algorithms are forbidden in this module.
+Check leaks with Valgrind and explain ownership every time. Never return a
+pointer to a local variable, do not use STL yet, and remember that a reference
+is a guarantee that an object exists, not a pointer with nicer syntax.
+
+## How the module fits together
+
+The exercises are not seven unrelated zombie-themed tasks. They form a
+sequence about lifetime:
+
+1. `ex00` compares an automatic object with a dynamically allocated object.
+2. `ex01` scales that decision to an array and introduces `delete[]`.
+3. `ex02` removes the ownership question and isolates pointer/reference
+   identity.
+4. `ex03` makes the choice visible in a class interface.
+5. `ex04` applies explicit resource management to file streams.
+6. `ex05` and `ex06` replace repetitive branching with member-function
+   pointers and `switch`.
+
+Before coding, write down who owns each resource and when ownership ends. This
+simple habit prevents most errors in this module. For the file replacement
+program, also decide whether an empty search string is rejected; repeatedly
+matching an empty string is not a useful replacement policy.
+
+## What to test manually
+
+- Create, announce and destroy one heap zombie.
+- Create a horde with zero, one and several elements, then use `delete[]`.
+- Confirm that pointer and reference addresses match the original string.
+- Change a weapon after both humans have been constructed.
+- Replace text at the beginning, middle, end and multiple times in a file.
+- Run Harl with every valid level and with an unknown level.
+
+## Personal checklist
+
+- [ ] Every allocation has the matching deallocation.
+- [ ] No pointer or reference outlives the object it refers to.
+- [ ] `HumanA` stores a reference and `HumanB` stores a pointer.
+- [ ] `ex04` avoids both `std::string::replace` and C file functions.
+- [ ] Errors are reported clearly and do not silently produce a fake success.

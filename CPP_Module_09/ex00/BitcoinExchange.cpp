@@ -126,12 +126,7 @@ void	BitcoinExchange::loadDatabase(std::string const &path)
 	std::string		line;
 
 	if (!file.is_open())
-		file.open("CPP_Module_09/ex00/data.csv");
-	if (!file.is_open())
-	{
-		std::cerr << "Error: could not open database." << std::endl;
-		return ;
-	}
+		throw std::runtime_error("Error: could not open database.");
 	std::getline(file, line);
 	while (std::getline(file, line))
 	{
@@ -151,10 +146,7 @@ void	BitcoinExchange::processInput(std::string const &path)
 	bool			firstLine;
 
 	if (!file.is_open())
-	{
-		std::cerr << "Error: could not open file." << std::endl;
-		return ;
-	}
+		throw std::runtime_error("Error: could not open file.");
 	firstLine = true;
 	while (std::getline(file, line))
 	{
