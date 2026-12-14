@@ -12,12 +12,14 @@
 
 #include "RPN.hpp"
 
+#include <iostream>
+
 int main(int ac, char **av)
 {
 	if (ac != 2)
 	{
-		std::cerr << RED "ERROR: Invalid input: Usage: ./rpn \"[expression]\"" RESET << std::endl;
-		return 1;
+		std::cerr << RED "Error: invalid number of arguments. Usage: ./RPN \"[expression]\"" RESET << std::endl;
+		return (1);
 	}
 	try
 	{

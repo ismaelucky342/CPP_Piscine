@@ -15,7 +15,20 @@
 #include <climits>
 #include <sstream>
 
-RPN::RPN(std::string str)
+namespace
+{
+	bool	isNumeric(char c)
+	{
+		return (c >= '0' && c <= '9');
+	}
+
+	bool	isOperator(char c)
+	{
+		return (c == '+' || c == '-' || c == '*' || c == '/');
+	}
+}
+
+RPN::RPN(std::string str) : _value(0)
 {
 	std::istringstream	input(str);
 	std::string			token;
@@ -86,17 +99,6 @@ int RPN::getValue() const
 const char* RPN::InvalidExpression::what() const throw()
 {
 	return "Invalid expression";
-}
-
-
-bool	isNumeric(char c)
-{
-	return (c >= '0' && c <= '9');
-}
-
-bool	isOperator(char c)
-{
-	return (c == '+' || c == '-' || c == '*' || c == '/');
 }
 
 std::ostream& operator<<(std::ostream& o, const RPN& ref)

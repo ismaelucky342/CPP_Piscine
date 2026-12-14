@@ -15,14 +15,8 @@
 
 /*=================================INCLUDES==================================*/
 
-#include <iostream>
-#include <string>
 #include <map>
-#include <fstream>
-#include <sstream>
-#include <cstdlib>
-#include <cctype>
-#include <stdexcept>
+#include <string>
 
 /*================================COLORS=====================================*/
 
@@ -48,10 +42,5 @@ class BitcoinExchange
 		void	insert(std::string date, double value);
 		double	getExchangeRate(std::string date) const;
 };
-
-/*================================FUNCTIONS=================================*/
-
-std::string							removeSpaces(std::string str);
-std::pair<std::string, std::string>	split(std::string str, char delimiter);
 
 #endif

@@ -12,10 +12,12 @@
 
 #include "PmergeMe.hpp"
 
+#include <algorithm>
 #include <climits>
 #include <cctype>
 #include <ctime>
 #include <iomanip>
+#include <iostream>
 
 namespace
 {
@@ -152,11 +154,14 @@ namespace
 		result = 0;
 		for (size_t i = 0; i < text.size(); ++i)
 		{
+			int	digit;
+
 			if (!std::isdigit(static_cast<unsigned char>(text[i])))
 				return (false);
-			result = result * 10 + (text[i] - '0');
-			if (result > INT_MAX)
+			digit = text[i] - '0';
+			if (result > (INT_MAX - digit) / 10)
 				return (false);
+			result = result * 10 + digit;
 		}
 		value = static_cast<int>(result);
 		return (true);

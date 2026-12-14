@@ -15,10 +15,11 @@
 
 /*=================================INCLUDES==================================*/
 
-#include <iostream>
 #include <string>
 #include <stack>
 #include <list>
+#include <ostream>
+#include <exception>
 
 /*================================COLORS=====================================*/
 
@@ -56,7 +57,7 @@ public:
 	RPN(const RPN& src);
 	RPN& operator=(const RPN& rhs);
 	~RPN();
-	
+
 	int	getValue() const;
 
 	class InvalidExpression : public std::exception
@@ -67,8 +68,6 @@ public:
 
 /*================================FUNCTIONS=================================*/
 
-bool	isNumeric(char c);
-bool	isOperator(char c);
 std::ostream& operator<<(std::ostream& os, const RPN& rpn);
 
 #endif

@@ -12,11 +12,13 @@
 
 #include "PmergeMe.hpp"
 
+#include <iostream>
+
 int main(int ac, char **av)
 {
 	if (ac == 1)
 	{
-		std::cerr << RED "Error" RESET << std::endl;
+		std::cerr << RED "Error: invalid input. Usage: ./PmergeMe <positive integers...>" RESET << std::endl;
 		return (1);
 	}
 
@@ -26,7 +28,7 @@ int main(int ac, char **av)
 	}
 	catch (std::exception &e)
 	{
-		std::cerr << RED "Error" RESET << std::endl;
+		std::cerr << RED "Error: " << e.what() << RESET << std::endl;
 		return (1);
 	}
 	return (0);

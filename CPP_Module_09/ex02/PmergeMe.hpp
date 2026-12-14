@@ -15,12 +15,10 @@
 
 /*=================================INCLUDES==================================*/
 
-#include <iostream>
 #include <string>
 #include <vector>
 #include <deque>
-#include <algorithm>
-#include <stdexcept>
+#include <exception>
 
 /*================================COLORS=====================================*/
 

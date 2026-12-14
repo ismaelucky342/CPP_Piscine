@@ -12,6 +12,13 @@
 
 #include "BitcoinExchange.hpp"
 
+#include <cctype>
+#include <fstream>
+#include <iostream>
+#include <sstream>
+#include <stdexcept>
+#include <utility>
+
 namespace
 {
 	bool	isDigits(std::string const &str, size_t start, size_t length)
@@ -22,6 +29,44 @@ namespace
 				return (false);
 		}
 		return (true);
+	}
+
+	int	parseFixedInt(std::string const &str, size_t start, size_t length)
+	{
+		int	value;
+
+		value = 0;
+		for (size_t i = 0; i < length; ++i)
+			value = value * 10 + (str[start + i] - '0');
+		return (value);
+	}
+
+	std::string	removeSpaces(std::string str)
+	{
+		const std::string	space = " \n\r\t";
+		size_t				first;
+		size_t				last;
+
+		first = str.find_first_not_of(space);
+		if (first == std::string::npos)
+			return ("");
+		last = str.find_last_not_of(space);
+		return (str.substr(first, last - first + 1));
+	}
+
+	std::pair<std::string, std::string>	split(std::string str, char delimiter)
+	{
+		std::pair<std::string, std::string>	result;
+		size_t								start;
+
+		start = str.find(delimiter);
+		if (start == std::string::npos)
+			return (result);
+		if (str.find(delimiter, start + 1) != std::string::npos)
+			return (result);
+		result.first = str.substr(0, start);
+		result.second = str.substr(start + 1);
+		return (result);
 	}
 
 	bool	isLeapYear(int year)
@@ -51,9 +96,9 @@ namespace
 		if (!isDigits(date, 0, 4) || !isDigits(date, 5, 2)
 			|| !isDigits(date, 8, 2))
 			return (false);
-		year = std::atoi(date.substr(0, 4).c_str());
-		month = std::atoi(date.substr(5, 2).c_str());
-		day = std::atoi(date.substr(8, 2).c_str());
+		year = parseFixedInt(date, 0, 4);
+		month = parseFixedInt(date, 5, 2);
+		day = parseFixedInt(date, 8, 2);
 		if (month < 1 || month > 12)
 			return (false);
 		return (day >= 1 && day <= daysInMonth(year, month));
@@ -82,7 +127,11 @@ namespace
 		}
 		if (!hasDigit)
 			return (false);
-		value = std::atof(text.c_str());
+		std::istringstream	iss(text);
+		char				extra;
+
+		if (!(iss >> value) || (iss >> extra))
+			return (false);
 		return (true);
 	}
 
@@ -225,28 +274,4 @@ double	BitcoinExchange::getExchangeRate(std::string date) const
 		--it;
 	}
 	return (it->second);
-}
-
-std::pair<std::string, std::string>	split(std::string str, char delimiter)
-{
-	std::pair<std::string, std::string>	pair;
-	size_t								start;
-
-	start = str.find(delimiter);
-	if (start == std::string::npos)
-		return (pair);
-	if (str.find(delimiter, start + 1) != std::string::npos)
-		return (pair);
-	pair.first = str.substr(0, start);
-	pair.second = str.substr(start + 1);
-	return (pair);
-}
-
-std::string	removeSpaces(std::string str)
-{
-	const std::string space = " \n\r\t";
-
-	str.erase(str.find_last_not_of(space) + 1);
-	str.erase(0, str.find_first_not_of(space));
-	return (str);
 }
